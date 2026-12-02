@@ -148,6 +148,17 @@ DEFINE_NATIVE_METHOD Sistema.Diagnostics.Cronometro DecorridoSegundos duplo Cron
 DEFINE_NATIVE_METHOD Sistema.Diagnostics.Cronometro DecorridoMilissegundos inteiro Cronometro::DecorridoMilissegundos 
 DEFINE_NATIVE_METHOD Sistema.Diagnostics.Cronometro Decorrido duplo Cronometro::Decorrido 
 DEFINE_NATIVE_METHOD Sistema.Diagnostics.Cronometro EstaExecutando booleano Cronometro::EstaExecutando 
+DEFINE_CLASS Sistema.Erros.Erro NULO
+PROPERTY Sistema.Erros.Erro Mensagem texto
+PROPERTY Sistema.Erros.Erro Pilha texto
+DEFINE_CLASS Sistema.Erros.ErroArgumento Sistema.Erros.Erro
+DEFINE_CLASS Sistema.Erros.ErroIndice Sistema.Erros.Erro
+DEFINE_CLASS Sistema.Erros.ErroNulo Sistema.Erros.Erro
+DEFINE_CLASS Sistema.Erros.ErroOperacao Sistema.Erros.Erro
+DEFINE_CLASS Sistema.Erros.ErroIo Sistema.Erros.Erro
+PROPERTY Sistema.Erros.ErroIo Codigo inteiro
+DEFINE_CLASS Sistema.Erros.ErroFormato Sistema.Erros.Erro
+DEFINE_CLASS Sistema.Erros.ErroEstado Sistema.Erros.Erro
 DEFINE_STATIC_CLASS Sistema.IO.Arquivo
 DEFINE_STATIC_NATIVE_METHOD Sistema.IO.Arquivo LerTexto texto Arquivo::LerTexto texto:caminho
 DEFINE_STATIC_NATIVE_METHOD Sistema.IO.Arquivo EscreverTexto vazio Arquivo::EscreverTexto texto:caminho texto:conteudo
@@ -223,9 +234,19 @@ DEFINE_STATIC_CLASS Sistema.Texto.Codificacao
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao ParaBytes lista<inteiro> Codificacao::ParaBytes texto:valor
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao ParaTexto texto Codificacao::ParaTexto lista<inteiro>:bytes
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao TamanhoBytes inteiro Codificacao::TamanhoBytes texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao Base64Codificar texto Codificacao::Base64Codificar texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao Base64Decodificar texto Codificacao::Base64Decodificar texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao ParaHex texto Codificacao::ParaHex lista<inteiro>:bytes
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Codificacao DeHex lista<inteiro> Codificacao::DeHex texto:valor
 DEFINE_CLASS Sistema.Texto.ConstrutorTexto NULO
 DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Anexar vazio ConstrutorTexto::Anexar texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto AnexarValor vazio ConstrutorTexto::AnexarValor objeto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto AnexarNovaLinha vazio ConstrutorTexto::AnexarNovaLinha 
 DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto AnexarLinha vazio ConstrutorTexto::AnexarLinha texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Inserir vazio ConstrutorTexto::Inserir inteiro:indice texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Remover vazio ConstrutorTexto::Remover inteiro:inicio inteiro:comprimento
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto IndiceDe inteiro ConstrutorTexto::IndiceDe texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Subtexto texto ConstrutorTexto::Subtexto inteiro:inicio inteiro:comprimento
 DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto ParaTexto texto ConstrutorTexto::ParaTexto 
 DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Limpar vazio ConstrutorTexto::Limpar 
 DEFINE_NATIVE_METHOD Sistema.Texto.ConstrutorTexto Comprimento inteiro ConstrutorTexto::Comprimento 
@@ -234,12 +255,17 @@ DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json Serializar texto Json::Serializar
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json ValidarJson booleano Json::ValidarJson texto:json
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json Formatar texto Json::Formatar texto:json
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json Desserializar objeto Json::Desserializar texto:json
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json SerializarFormatado texto Json::SerializarFormatado objeto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Json TipoDe texto Json::TipoDe texto:json
 DEFINE_CLASS Sistema.Texto.Regex NULO
 DEFINE_NATIVE_METHOD Sistema.Texto.Regex Corresponde booleano Regex::Corresponde texto:valor
 DEFINE_NATIVE_METHOD Sistema.Texto.Regex Localizar inteiro Regex::Localizar texto:valor
 DEFINE_NATIVE_METHOD Sistema.Texto.Regex Substituir texto Regex::Substituir texto:valor texto:substituto
 DEFINE_NATIVE_METHOD Sistema.Texto.Regex Dividir lista<texto> Regex::Dividir texto:valor
 DEFINE_NATIVE_METHOD Sistema.Texto.Regex Contar inteiro Regex::Contar texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.Regex CorrespondeCompleto booleano Regex::CorrespondeCompleto texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.Regex LocalizarTodas lista<texto> Regex::LocalizarTodas texto:valor
+DEFINE_NATIVE_METHOD Sistema.Texto.Regex SubstituirPrimeiro texto Regex::SubstituirPrimeiro texto:valor texto:substituto
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Regex Escape texto Regex::Escape texto:valor
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Regex EhValido booleano Regex::EhValido texto:padrao
 DEFINE_STATIC_CLASS Sistema.Texto.Texto
@@ -266,6 +292,12 @@ DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto EstaVazia booleano Texto::EstaVa
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto Repete texto Texto::Repete texto:valor inteiro:vezes
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto Comparar inteiro Texto::Comparar texto:a texto:b
 DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto IgualIgnoreCase booleano Texto::IgualIgnoreCase texto:a texto:b
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto Remover texto Texto::Remover texto:valor inteiro:inicio inteiro:comprimento
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto Inserir texto Texto::Inserir texto:valor inteiro:inicio texto:trecho
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto NormalizarEspacos texto Texto::NormalizarEspacos texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto DividirPalavras lista<texto> Texto::DividirPalavras texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto ContarPalavras inteiro Texto::ContarPalavras texto:valor
+DEFINE_STATIC_NATIVE_METHOD Sistema.Texto.Texto LocalizarTodas lista<texto> Texto::LocalizarTodas texto:valor texto:trecho
 DEFINE_CLASS Sistema.Threading.Mutex NULO
 DEFINE_NATIVE_METHOD Sistema.Threading.Mutex Entrar vazio Mutex::Entrar 
 DEFINE_NATIVE_METHOD Sistema.Threading.Mutex TentarEntrar booleano Mutex::TentarEntrar inteiro:milissegundos
@@ -323,13 +355,13 @@ LOAD_VAR este
 LOAD_CONST_INT 0
 SET_PROPERTY tamanho
 POP
-DEFINE_METHOD Sistema.Colecoes.Conjunto Adicionar booleano 29 T:item
+DEFINE_METHOD Sistema.Colecoes.Conjunto Adicionar booleano 31 T:item
 LOAD_VAR este
 LOAD_VAR item
 CALL_METHOD Contem 1
 JUMP_IF_FALSE 6
 LOAD_CONST_BOOL false
-RETURN
+RETURN_UNWIND
 LOAD_VAR este
 GET_LENGTH
 LOAD_VAR este
@@ -352,8 +384,10 @@ ADD
 SET_PROPERTY tamanho
 POP
 LOAD_CONST_BOOL true
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Conjunto Remover booleano 54 T:item
+DEFINE_METHOD Sistema.Colecoes.Conjunto Remover booleano 56 T:item
 LOAD_CONST_INT 0
 STORE_VAR i
 LOAD_VAR i
@@ -400,15 +434,17 @@ SUB
 SET_PROPERTY tamanho
 POP
 LOAD_CONST_BOOL true
-RETURN
+RETURN_UNWIND
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
 STORE_VAR i
 JUMP 2
 LOAD_CONST_BOOL false
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Conjunto Contem booleano 23 T:item
+DEFINE_METHOD Sistema.Colecoes.Conjunto Contem booleano 25 T:item
 LOAD_CONST_INT 0
 STORE_VAR i
 LOAD_VAR i
@@ -424,19 +460,23 @@ LOAD_VAR item
 COMPARE_EQ
 JUMP_IF_FALSE 16
 LOAD_CONST_BOOL true
-RETURN
+RETURN_UNWIND
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
 STORE_VAR i
 JUMP 2
 LOAD_CONST_BOOL false
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Conjunto EstaVazia booleano 5 
+DEFINE_METHOD Sistema.Colecoes.Conjunto EstaVazia booleano 7 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Conjunto Limpar vazio 6 
 LOAD_VAR este
@@ -445,7 +485,7 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Conjunto RedimensionarArray vazio 36 
+DEFINE_METHOD Sistema.Colecoes.Conjunto RedimensionarArray vazio 37 
 LOAD_VAR este
 LOAD_VAR este
 GET_PROPERTY capacidade
@@ -463,7 +503,7 @@ LOAD_VAR i
 LOAD_VAR este
 GET_LENGTH
 COMPARE_LT
-JUMP_IF_FALSE 30
+JUMP_IF_FALSE 31
 LOAD_VAR novosItens
 LOAD_VAR i
 LOAD_VAR este
@@ -471,6 +511,7 @@ GET_PROPERTY itens
 LOAD_VAR i
 GET_INDEX
 SET_INDEX
+STORE_VAR novosItens
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
@@ -545,13 +586,14 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Fila Desenfileirar T 44 
+DEFINE_METHOD Sistema.Colecoes.Fila Desenfileirar T 47 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_CONST_INT 0
@@ -565,7 +607,7 @@ GET_LENGTH
 LOAD_CONST_INT 1
 SUB
 COMPARE_LT
-JUMP_IF_FALSE 35
+JUMP_IF_FALSE 36
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_VAR i
@@ -580,7 +622,7 @@ LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
 STORE_VAR i
-JUMP 13
+JUMP 14
 LOAD_VAR este
 LOAD_VAR este
 GET_LENGTH
@@ -589,24 +631,31 @@ SUB
 SET_PROPERTY tamanho
 POP
 LOAD_VAR item
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Fila Espiar T 11 
+DEFINE_METHOD Sistema.Colecoes.Fila Espiar T 14 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_CONST_INT 0
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Fila EstaVazia booleano 5 
+DEFINE_METHOD Sistema.Colecoes.Fila EstaVazia booleano 7 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Fila Limpar vazio 6 
 LOAD_VAR este
@@ -615,7 +664,7 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Fila RedimensionarArray vazio 36 
+DEFINE_METHOD Sistema.Colecoes.Fila RedimensionarArray vazio 37 
 LOAD_VAR este
 LOAD_VAR este
 GET_PROPERTY capacidade
@@ -633,7 +682,7 @@ LOAD_VAR i
 LOAD_VAR este
 GET_LENGTH
 COMPARE_LT
-JUMP_IF_FALSE 30
+JUMP_IF_FALSE 31
 LOAD_VAR novosItens
 LOAD_VAR i
 LOAD_VAR este
@@ -641,6 +690,7 @@ GET_PROPERTY itens
 LOAD_VAR i
 GET_INDEX
 SET_INDEX
+STORE_VAR novosItens
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
@@ -708,22 +758,25 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista Obter T 9 inteiro:indice
-JUMP_IF_FALSE 4
+DEFINE_METHOD Sistema.Colecoes.Lista Obter T 12 inteiro:indice
+JUMP_IF_FALSE 5
 LOAD_CONST_STR "Índice fora dos limites"
 PRINT
-RETURN
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_VAR indice
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Lista Definir vazio 12 inteiro:indice T:item
 JUMP_IF_FALSE 5
 LOAD_CONST_STR "Índice fora dos limites"
 PRINT
 LOAD_CONST_NULL
-RETURN
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_VAR indice
@@ -734,7 +787,7 @@ RETURN
 DEFINE_METHOD Sistema.Colecoes.Lista RemoverEm vazio 36 inteiro:indice
 JUMP_IF_FALSE 3
 LOAD_CONST_NULL
-RETURN
+RETURN_UNWIND
 LOAD_VAR indice
 STORE_VAR i
 LOAD_VAR i
@@ -768,7 +821,7 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista Remover booleano 26 T:item
+DEFINE_METHOD Sistema.Colecoes.Lista Remover booleano 28 T:item
 LOAD_CONST_INT 0
 STORE_VAR i
 LOAD_VAR i
@@ -787,15 +840,17 @@ LOAD_VAR este
 LOAD_VAR i
 CALL_METHOD RemoverEm 1
 LOAD_CONST_BOOL true
-RETURN
+RETURN_UNWIND
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
 STORE_VAR i
 JUMP 2
 LOAD_CONST_BOOL false
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista Contem booleano 23 T:item
+DEFINE_METHOD Sistema.Colecoes.Lista Contem booleano 25 T:item
 LOAD_CONST_INT 0
 STORE_VAR i
 LOAD_VAR i
@@ -811,13 +866,15 @@ LOAD_VAR item
 COMPARE_EQ
 JUMP_IF_FALSE 16
 LOAD_CONST_BOOL true
-RETURN
+RETURN_UNWIND
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
 STORE_VAR i
 JUMP 2
 LOAD_CONST_BOOL false
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Lista Limpar vazio 6 
 LOAD_VAR este
@@ -826,7 +883,7 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista IndiceDe inteiro 24 T:item
+DEFINE_METHOD Sistema.Colecoes.Lista IndiceDe inteiro 26 T:item
 LOAD_CONST_INT 0
 STORE_VAR i
 LOAD_VAR i
@@ -842,7 +899,7 @@ LOAD_VAR item
 COMPARE_EQ
 JUMP_IF_FALSE 16
 LOAD_VAR i
-RETURN
+RETURN_UNWIND
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
@@ -850,32 +907,40 @@ STORE_VAR i
 JUMP 2
 LOAD_CONST_INT 1
 NEGATE_INT
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista EstaVazia booleano 5 
+DEFINE_METHOD Sistema.Colecoes.Lista EstaVazia booleano 7 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista ObterPrimeiro T 11 
+DEFINE_METHOD Sistema.Colecoes.Lista ObterPrimeiro T 14 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_CONST_INT 0
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista ObterUltimo T 14 
+DEFINE_METHOD Sistema.Colecoes.Lista ObterUltimo T 17 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_VAR este
@@ -883,6 +948,8 @@ GET_LENGTH
 LOAD_CONST_INT 1
 SUB
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Lista Inverter vazio 40 
 LOAD_CONST_INT 0
@@ -925,7 +992,7 @@ STORE_VAR j
 JUMP 7
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista Recortar Lista 35 inteiro:inicio inteiro:fim
+DEFINE_METHOD Sistema.Colecoes.Lista Recortar Lista 37 inteiro:inicio inteiro:fim
 NEW_OBJECT Sistema.Colecoes.Lista 0
 STORE_VAR sublista
 LOAD_VAR inicio
@@ -960,8 +1027,10 @@ ADD
 STORE_VAR i
 JUMP 18
 LOAD_VAR sublista
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Lista RedimensionarArray vazio 36 
+DEFINE_METHOD Sistema.Colecoes.Lista RedimensionarArray vazio 37 
 LOAD_VAR este
 LOAD_VAR este
 GET_PROPERTY capacidade
@@ -979,7 +1048,7 @@ LOAD_VAR i
 LOAD_VAR este
 GET_LENGTH
 COMPARE_LT
-JUMP_IF_FALSE 30
+JUMP_IF_FALSE 31
 LOAD_VAR novosItens
 LOAD_VAR i
 LOAD_VAR este
@@ -987,6 +1056,7 @@ GET_PROPERTY itens
 LOAD_VAR i
 GET_INDEX
 SET_INDEX
+STORE_VAR novosItens
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
@@ -1054,13 +1124,14 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Pilha Desempilhar T 19 
+DEFINE_METHOD Sistema.Colecoes.Pilha Desempilhar T 22 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 LOAD_VAR este
 GET_LENGTH
@@ -1073,14 +1144,17 @@ GET_PROPERTY itens
 LOAD_VAR este
 GET_LENGTH
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Pilha EspiarTopo T 14 
+DEFINE_METHOD Sistema.Colecoes.Pilha EspiarTopo T 17 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
-JUMP_IF_FALSE 6
-RETURN
+JUMP_IF_FALSE 7
+LOAD_CONST_NULL
+RETURN_UNWIND
 LOAD_VAR este
 GET_PROPERTY itens
 LOAD_VAR este
@@ -1088,12 +1162,16 @@ GET_LENGTH
 LOAD_CONST_INT 1
 SUB
 GET_INDEX
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Pilha EstaVazia booleano 5 
+DEFINE_METHOD Sistema.Colecoes.Pilha EstaVazia booleano 7 
 LOAD_VAR este
 GET_LENGTH
 LOAD_CONST_INT 0
 COMPARE_EQ
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 DEFINE_METHOD Sistema.Colecoes.Pilha Limpar vazio 6 
 LOAD_VAR este
@@ -1102,7 +1180,7 @@ SET_PROPERTY tamanho
 POP
 LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Colecoes.Pilha RedimensionarArray vazio 36 
+DEFINE_METHOD Sistema.Colecoes.Pilha RedimensionarArray vazio 37 
 LOAD_VAR este
 LOAD_VAR este
 GET_PROPERTY capacidade
@@ -1120,7 +1198,7 @@ LOAD_VAR i
 LOAD_VAR este
 GET_LENGTH
 COMPARE_LT
-JUMP_IF_FALSE 30
+JUMP_IF_FALSE 31
 LOAD_VAR novosItens
 LOAD_VAR i
 LOAD_VAR este
@@ -1128,6 +1206,7 @@ GET_PROPERTY itens
 LOAD_VAR i
 GET_INDEX
 SET_INDEX
+STORE_VAR novosItens
 LOAD_VAR i
 LOAD_CONST_INT 1
 ADD
@@ -1191,7 +1270,7 @@ LOAD_VAR este
 LOAD_VAR segundo
 SET_PROPERTY Segundo
 POP
-DEFINE_METHOD Sistema.Data.Data ParaTexto texto 19 
+DEFINE_METHOD Sistema.Data.Data ParaTexto texto 21 
 LOAD_VAR este
 GET_PROPERTY Dia
 LOAD_CONST_STR "/"
@@ -1210,8 +1289,12 @@ LOAD_CONST_STR ":"
 LOAD_VAR este
 GET_PROPERTY Segundo
 CONCAT 11
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
-DEFINE_METHOD Sistema.Data.Data Igual booleano 1 Data:outra
+DEFINE_METHOD Sistema.Data.Data Igual booleano 3 Data:outra
+RETURN_UNWIND
+LOAD_CONST_NULL
 RETURN
 END_CLASS
 DEFINE_CLASS Sistema.Data.Horario NULO segundosTotais|segundos||
@@ -1241,6 +1324,63 @@ END_CLASS
 DEFINE_CLASS Sistema.Diagnostics.Cronometro NULO |||
 DEFINE_METHOD Sistema.Diagnostics.Cronometro construtor vazio 0 
 END_CLASS
+DEFINE_CLASS Sistema.Erros.Erro NULO Mensagem,Pilha|mensagem||
+DEFINE_METHOD Sistema.Erros.Erro construtor vazio 8 mensagem
+LOAD_VAR este
+LOAD_VAR mensagem
+SET_PROPERTY Mensagem
+POP
+LOAD_VAR este
+LOAD_CONST_STR ""
+SET_PROPERTY Pilha
+POP
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroArgumento Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroArgumento construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroIndice Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroIndice construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroNulo Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroNulo construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroOperacao Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroOperacao construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroIo Sistema.Erros.Erro Mensagem,Pilha,Codigo|mensagem,codigo|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroIo construtor vazio 6 mensagem codigo
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+LOAD_VAR este
+LOAD_VAR codigo
+SET_PROPERTY Codigo
+POP
+DEFINE_METHOD Sistema.Erros.ErroIo construtor vazio 6 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+LOAD_VAR este
+LOAD_CONST_INT 0
+SET_PROPERTY Codigo
+POP
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroFormato Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroFormato construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
+DEFINE_CLASS Sistema.Erros.ErroEstado Sistema.Erros.Erro Mensagem,Pilha|mensagem|mensagem|
+DEFINE_METHOD Sistema.Erros.ErroEstado construtor vazio 2 mensagem
+LOAD_VAR mensagem
+CALL_BASE_CONSTRUCTOR 1
+END_CLASS
 DEFINE_STATIC_CLASS Sistema.IO.Arquivo
 DEFINE_STATIC_CLASS Sistema.IO.Caminho
 DEFINE_STATIC_CLASS Sistema.IO.Diretorio
@@ -1266,6 +1406,7 @@ END_CLASS
 DEFINE_STATIC_CLASS Sistema.Texto.Codificacao
 DEFINE_CLASS Sistema.Texto.ConstrutorTexto NULO |||
 DEFINE_METHOD Sistema.Texto.ConstrutorTexto construtor vazio 0 
+DEFINE_METHOD Sistema.Texto.ConstrutorTexto construtor vazio 0 capacidade
 END_CLASS
 DEFINE_STATIC_CLASS Sistema.Texto.Json
 DEFINE_CLASS Sistema.Texto.Regex NULO padrao|padrao||

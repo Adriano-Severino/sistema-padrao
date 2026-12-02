@@ -1,0 +1,84 @@
+espaco Sistema.Erros
+{
+    // Hierarquia de exceções do Por do Sol.
+    // Toda exceção lançada com `falhe` deve herdar de `Erro`.
+    // A pilha de chamadas (`Pilha`) é preenchida pelo runtime quando disponível.
+
+    publico classe Erro
+    {
+        publico texto Mensagem { obter; definir; }
+        publico texto Pilha { obter; definir; }
+
+        publico Erro(texto mensagem)
+        {
+            Mensagem = mensagem;
+            Pilha = "";
+        }
+    }
+
+    // Argumento inválido passado a um método ou função.
+    publico classe ErroArgumento : Erro
+    {
+        publico ErroArgumento(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+
+    // Índice fora dos limites em coleções, arrays ou texto.
+    publico classe ErroIndice : Erro
+    {
+        publico ErroIndice(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+
+    // Acesso a membro de uma referência nula.
+    publico classe ErroNulo : Erro
+    {
+        publico ErroNulo(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+
+    // Operação inválida no estado atual (ex.: dividir por zero,
+    // chamar método em objeto já fechado).
+    publico classe ErroOperacao : Erro
+    {
+        publico ErroOperacao(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+
+    // Falha de entrada/saída: arquivo, diretório, rede, socket.
+    publico classe ErroIo : Erro
+    {
+        // Código do sistema operacional ou da operação que falhou (0 = desconhecido).
+        publico inteiro Codigo { obter; definir; }
+
+        publico ErroIo(texto mensagem, inteiro codigo) : base(mensagem)
+        {
+            Codigo = codigo;
+        }
+
+        publico ErroIo(texto mensagem) : base(mensagem)
+        {
+            Codigo = 0;
+        }
+    }
+
+    // Falha de parsing/conversão: JSON inválido, número malformado etc.
+    publico classe ErroFormato : Erro
+    {
+        publico ErroFormato(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+
+    // Estado inválido do objeto para a operação solicitada.
+    publico classe ErroEstado : Erro
+    {
+        publico ErroEstado(texto mensagem) : base(mensagem)
+        {
+        }
+    }
+}

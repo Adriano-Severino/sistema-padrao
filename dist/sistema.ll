@@ -14,6 +14,7 @@ declare %task* @task_create_write_file(i8*, i8*)
 declare %task* @task_create_file_exists(i8*)
 declare %task* @task_create_append_file(i8*, i8*)
 declare %task* @task_create_sleep(i64)
+declare %task* @task_create_http(i32, i8*, i8*, i8*)
 declare void @llvm.memcpy.p0i8.p0i8.i64(i8* nocapture writeonly, i8* nocapture readonly, i64, i1 immarg)
 declare void @llvm.memset.p0i8.i64(i8*, i8, i64, i1)
 %array = type { i32, i8* }
@@ -28,6 +29,7 @@ declare void @llvm.memset.p0i8.i64(i8*, i8, i64, i1)
 %porsol.arr = type { i32, i32, i8* }
 declare void @porsol_native_call(%porsol.value*, i8*, i32, %porsol.value*)
 declare i8* @porsol_obj_new(i8*)
+declare i32 @porsol_texto_cmp(i8*, i8*)
 %class.Sistema_Aleatorio_Aleatorio = type { i8** }
 %class.Sistema_Ambiente = type { i8** }
 %class.Sistema_Colecoes_Conjunto = type { i8**, %array*, i32, i32, i32 }
@@ -40,6 +42,14 @@ declare i8* @porsol_obj_new(i8*)
 %class.Sistema_Data_Data = type { i8**, i32, i32, i32, i32, i32, i32 }
 %class.Sistema_Data_Horario = type { i8**, i32 }
 %class.Sistema_Diagnostics_Cronometro = type { i8** }
+%class.Sistema_Erros_Erro = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroArgumento = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroEstado = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroFormato = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroIndice = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroIo = type { i8**, i8*, i8*, i32 }
+%class.Sistema_Erros_ErroNulo = type { i8**, i8*, i8* }
+%class.Sistema_Erros_ErroOperacao = type { i8**, i8*, i8* }
 %class.Sistema_Guid = type { i8** }
 %class.Sistema_IO_Arquivo = type { i8** }
 %class.Sistema_IO_Caminho = type { i8** }
@@ -61,45 +71,95 @@ declare i8* @porsol_obj_new(i8*)
 %class.Sistema_Threading_Tarefa = type { i8** }
 %class.Sistema_Threading_Temporizador = type { i8** }
 %class.objeto = type { i8** }
-@.vtable.Sistema_Aleatorio_Aleatorio = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Ambiente = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Colecoes_Conjunto = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Colecoes_Dicionario = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Colecoes_Fila = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Colecoes_Lista = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Colecoes_Pilha = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Console = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Conversao = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Data_Data = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Data_Horario = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Diagnostics_Cronometro = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Guid = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_IO_Arquivo = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_IO_Caminho = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_IO_Diretorio = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_IO_InformacaoArquivo = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_IO_Leitor = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Matematica = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Rede_ClienteHttp = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Rede_Dns = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Rede_ServidorTcp = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Rede_SocketTcp = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Texto_Codificacao = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Texto_ConstrutorTexto = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Texto_Json = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Texto_Regex = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Texto_Texto = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Threading_Mutex = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Threading_PoolTarefas = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Threading_Tarefa = global [0 x i8*] [  ], align 8
-@.vtable.Sistema_Threading_Temporizador = global [0 x i8*] [  ], align 8
-@.vtable.objeto = global [0 x i8*] [  ], align 8
+@.clsname.Sistema.Aleatorio.Aleatorio = private constant [27 x i8] c"Sistema.Aleatorio.Aleatorio", align 1
+@.vtable.Sistema_Aleatorio_Aleatorio = global [1 x i8*] [ i8* bitcast ([27 x i8]* @.clsname.Sistema.Aleatorio.Aleatorio to i8*) ], align 8
+@.clsname.Sistema.Ambiente = private constant [16 x i8] c"Sistema.Ambiente", align 1
+@.vtable.Sistema_Ambiente = global [1 x i8*] [ i8* bitcast ([16 x i8]* @.clsname.Sistema.Ambiente to i8*) ], align 8
+@.clsname.Sistema.Colecoes.Conjunto = private constant [25 x i8] c"Sistema.Colecoes.Conjunto", align 1
+@.vtable.Sistema_Colecoes_Conjunto = global [1 x i8*] [ i8* bitcast ([25 x i8]* @.clsname.Sistema.Colecoes.Conjunto to i8*) ], align 8
+@.clsname.Sistema.Colecoes.Dicionario = private constant [27 x i8] c"Sistema.Colecoes.Dicionario", align 1
+@.vtable.Sistema_Colecoes_Dicionario = global [1 x i8*] [ i8* bitcast ([27 x i8]* @.clsname.Sistema.Colecoes.Dicionario to i8*) ], align 8
+@.clsname.Sistema.Colecoes.Fila = private constant [21 x i8] c"Sistema.Colecoes.Fila", align 1
+@.vtable.Sistema_Colecoes_Fila = global [1 x i8*] [ i8* bitcast ([21 x i8]* @.clsname.Sistema.Colecoes.Fila to i8*) ], align 8
+@.clsname.Sistema.Colecoes.Lista = private constant [22 x i8] c"Sistema.Colecoes.Lista", align 1
+@.vtable.Sistema_Colecoes_Lista = global [1 x i8*] [ i8* bitcast ([22 x i8]* @.clsname.Sistema.Colecoes.Lista to i8*) ], align 8
+@.clsname.Sistema.Colecoes.Pilha = private constant [22 x i8] c"Sistema.Colecoes.Pilha", align 1
+@.vtable.Sistema_Colecoes_Pilha = global [1 x i8*] [ i8* bitcast ([22 x i8]* @.clsname.Sistema.Colecoes.Pilha to i8*) ], align 8
+@.clsname.Sistema.Console = private constant [15 x i8] c"Sistema.Console", align 1
+@.vtable.Sistema_Console = global [1 x i8*] [ i8* bitcast ([15 x i8]* @.clsname.Sistema.Console to i8*) ], align 8
+@.clsname.Sistema.Conversao = private constant [17 x i8] c"Sistema.Conversao", align 1
+@.vtable.Sistema_Conversao = global [1 x i8*] [ i8* bitcast ([17 x i8]* @.clsname.Sistema.Conversao to i8*) ], align 8
+@.clsname.Sistema.Data.Data = private constant [17 x i8] c"Sistema.Data.Data", align 1
+@.vtable.Sistema_Data_Data = global [1 x i8*] [ i8* bitcast ([17 x i8]* @.clsname.Sistema.Data.Data to i8*) ], align 8
+@.clsname.Sistema.Data.Horario = private constant [20 x i8] c"Sistema.Data.Horario", align 1
+@.vtable.Sistema_Data_Horario = global [1 x i8*] [ i8* bitcast ([20 x i8]* @.clsname.Sistema.Data.Horario to i8*) ], align 8
+@.clsname.Sistema.Diagnostics.Cronometro = private constant [30 x i8] c"Sistema.Diagnostics.Cronometro", align 1
+@.vtable.Sistema_Diagnostics_Cronometro = global [1 x i8*] [ i8* bitcast ([30 x i8]* @.clsname.Sistema.Diagnostics.Cronometro to i8*) ], align 8
+@.clsname.Sistema.Erros.Erro = private constant [18 x i8] c"Sistema.Erros.Erro", align 1
+@.vtable.Sistema_Erros_Erro = global [1 x i8*] [ i8* bitcast ([18 x i8]* @.clsname.Sistema.Erros.Erro to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroArgumento = private constant [27 x i8] c"Sistema.Erros.ErroArgumento", align 1
+@.vtable.Sistema_Erros_ErroArgumento = global [1 x i8*] [ i8* bitcast ([27 x i8]* @.clsname.Sistema.Erros.ErroArgumento to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroEstado = private constant [24 x i8] c"Sistema.Erros.ErroEstado", align 1
+@.vtable.Sistema_Erros_ErroEstado = global [1 x i8*] [ i8* bitcast ([24 x i8]* @.clsname.Sistema.Erros.ErroEstado to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroFormato = private constant [25 x i8] c"Sistema.Erros.ErroFormato", align 1
+@.vtable.Sistema_Erros_ErroFormato = global [1 x i8*] [ i8* bitcast ([25 x i8]* @.clsname.Sistema.Erros.ErroFormato to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroIndice = private constant [24 x i8] c"Sistema.Erros.ErroIndice", align 1
+@.vtable.Sistema_Erros_ErroIndice = global [1 x i8*] [ i8* bitcast ([24 x i8]* @.clsname.Sistema.Erros.ErroIndice to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroIo = private constant [20 x i8] c"Sistema.Erros.ErroIo", align 1
+@.vtable.Sistema_Erros_ErroIo = global [1 x i8*] [ i8* bitcast ([20 x i8]* @.clsname.Sistema.Erros.ErroIo to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroNulo = private constant [22 x i8] c"Sistema.Erros.ErroNulo", align 1
+@.vtable.Sistema_Erros_ErroNulo = global [1 x i8*] [ i8* bitcast ([22 x i8]* @.clsname.Sistema.Erros.ErroNulo to i8*) ], align 8
+@.clsname.Sistema.Erros.ErroOperacao = private constant [26 x i8] c"Sistema.Erros.ErroOperacao", align 1
+@.vtable.Sistema_Erros_ErroOperacao = global [1 x i8*] [ i8* bitcast ([26 x i8]* @.clsname.Sistema.Erros.ErroOperacao to i8*) ], align 8
+@.clsname.Sistema.Guid = private constant [12 x i8] c"Sistema.Guid", align 1
+@.vtable.Sistema_Guid = global [1 x i8*] [ i8* bitcast ([12 x i8]* @.clsname.Sistema.Guid to i8*) ], align 8
+@.clsname.Sistema.IO.Arquivo = private constant [18 x i8] c"Sistema.IO.Arquivo", align 1
+@.vtable.Sistema_IO_Arquivo = global [1 x i8*] [ i8* bitcast ([18 x i8]* @.clsname.Sistema.IO.Arquivo to i8*) ], align 8
+@.clsname.Sistema.IO.Caminho = private constant [18 x i8] c"Sistema.IO.Caminho", align 1
+@.vtable.Sistema_IO_Caminho = global [1 x i8*] [ i8* bitcast ([18 x i8]* @.clsname.Sistema.IO.Caminho to i8*) ], align 8
+@.clsname.Sistema.IO.Diretorio = private constant [20 x i8] c"Sistema.IO.Diretorio", align 1
+@.vtable.Sistema_IO_Diretorio = global [1 x i8*] [ i8* bitcast ([20 x i8]* @.clsname.Sistema.IO.Diretorio to i8*) ], align 8
+@.clsname.Sistema.IO.InformacaoArquivo = private constant [28 x i8] c"Sistema.IO.InformacaoArquivo", align 1
+@.vtable.Sistema_IO_InformacaoArquivo = global [1 x i8*] [ i8* bitcast ([28 x i8]* @.clsname.Sistema.IO.InformacaoArquivo to i8*) ], align 8
+@.clsname.Sistema.IO.Leitor = private constant [17 x i8] c"Sistema.IO.Leitor", align 1
+@.vtable.Sistema_IO_Leitor = global [1 x i8*] [ i8* bitcast ([17 x i8]* @.clsname.Sistema.IO.Leitor to i8*) ], align 8
+@.clsname.Sistema.Matematica = private constant [18 x i8] c"Sistema.Matematica", align 1
+@.vtable.Sistema_Matematica = global [1 x i8*] [ i8* bitcast ([18 x i8]* @.clsname.Sistema.Matematica to i8*) ], align 8
+@.clsname.Sistema.Rede.ClienteHttp = private constant [24 x i8] c"Sistema.Rede.ClienteHttp", align 1
+@.vtable.Sistema_Rede_ClienteHttp = global [1 x i8*] [ i8* bitcast ([24 x i8]* @.clsname.Sistema.Rede.ClienteHttp to i8*) ], align 8
+@.clsname.Sistema.Rede.Dns = private constant [16 x i8] c"Sistema.Rede.Dns", align 1
+@.vtable.Sistema_Rede_Dns = global [1 x i8*] [ i8* bitcast ([16 x i8]* @.clsname.Sistema.Rede.Dns to i8*) ], align 8
+@.clsname.Sistema.Rede.ServidorTcp = private constant [24 x i8] c"Sistema.Rede.ServidorTcp", align 1
+@.vtable.Sistema_Rede_ServidorTcp = global [1 x i8*] [ i8* bitcast ([24 x i8]* @.clsname.Sistema.Rede.ServidorTcp to i8*) ], align 8
+@.clsname.Sistema.Rede.SocketTcp = private constant [22 x i8] c"Sistema.Rede.SocketTcp", align 1
+@.vtable.Sistema_Rede_SocketTcp = global [1 x i8*] [ i8* bitcast ([22 x i8]* @.clsname.Sistema.Rede.SocketTcp to i8*) ], align 8
+@.clsname.Sistema.Texto.Codificacao = private constant [25 x i8] c"Sistema.Texto.Codificacao", align 1
+@.vtable.Sistema_Texto_Codificacao = global [1 x i8*] [ i8* bitcast ([25 x i8]* @.clsname.Sistema.Texto.Codificacao to i8*) ], align 8
+@.clsname.Sistema.Texto.ConstrutorTexto = private constant [29 x i8] c"Sistema.Texto.ConstrutorTexto", align 1
+@.vtable.Sistema_Texto_ConstrutorTexto = global [1 x i8*] [ i8* bitcast ([29 x i8]* @.clsname.Sistema.Texto.ConstrutorTexto to i8*) ], align 8
+@.clsname.Sistema.Texto.Json = private constant [18 x i8] c"Sistema.Texto.Json", align 1
+@.vtable.Sistema_Texto_Json = global [1 x i8*] [ i8* bitcast ([18 x i8]* @.clsname.Sistema.Texto.Json to i8*) ], align 8
+@.clsname.Sistema.Texto.Regex = private constant [19 x i8] c"Sistema.Texto.Regex", align 1
+@.vtable.Sistema_Texto_Regex = global [1 x i8*] [ i8* bitcast ([19 x i8]* @.clsname.Sistema.Texto.Regex to i8*) ], align 8
+@.clsname.Sistema.Texto.Texto = private constant [19 x i8] c"Sistema.Texto.Texto", align 1
+@.vtable.Sistema_Texto_Texto = global [1 x i8*] [ i8* bitcast ([19 x i8]* @.clsname.Sistema.Texto.Texto to i8*) ], align 8
+@.clsname.Sistema.Threading.Mutex = private constant [23 x i8] c"Sistema.Threading.Mutex", align 1
+@.vtable.Sistema_Threading_Mutex = global [1 x i8*] [ i8* bitcast ([23 x i8]* @.clsname.Sistema.Threading.Mutex to i8*) ], align 8
+@.clsname.Sistema.Threading.PoolTarefas = private constant [29 x i8] c"Sistema.Threading.PoolTarefas", align 1
+@.vtable.Sistema_Threading_PoolTarefas = global [1 x i8*] [ i8* bitcast ([29 x i8]* @.clsname.Sistema.Threading.PoolTarefas to i8*) ], align 8
+@.clsname.Sistema.Threading.Tarefa = private constant [24 x i8] c"Sistema.Threading.Tarefa", align 1
+@.vtable.Sistema_Threading_Tarefa = global [1 x i8*] [ i8* bitcast ([24 x i8]* @.clsname.Sistema.Threading.Tarefa to i8*) ], align 8
+@.clsname.Sistema.Threading.Temporizador = private constant [30 x i8] c"Sistema.Threading.Temporizador", align 1
+@.vtable.Sistema_Threading_Temporizador = global [1 x i8*] [ i8* bitcast ([30 x i8]* @.clsname.Sistema.Threading.Temporizador to i8*) ], align 8
+@.clsname.objeto = private constant [6 x i8] c"objeto", align 1
+@.vtable.objeto = global [1 x i8*] [ i8* bitcast ([6 x i8]* @.clsname.objeto to i8*) ], align 8
 @.str.0 = private unnamed_addr constant [1 x i8] c"\00", align 1
 @.str.1 = private unnamed_addr constant [2 x i8] c"/\00", align 1
 @.str.2 = private unnamed_addr constant [2 x i8] c"/\00", align 1
 @.str.3 = private unnamed_addr constant [2 x i8] c" \00", align 1
 @.str.4 = private unnamed_addr constant [2 x i8] c":\00", align 1
 @.str.5 = private unnamed_addr constant [2 x i8] c":\00", align 1
+@.str.6 = private unnamed_addr constant [1 x i8] c"\00", align 1
 define i32 @"Sistema_Aleatorio_Aleatorio::Proximo"(%class.Sistema_Aleatorio_Aleatorio* %param.self) { 
 entry:
   %var.self = alloca %class.Sistema_Aleatorio_Aleatorio*, align 8
@@ -1052,6 +1112,137 @@ entry:
   store %class.Sistema_Diagnostics_Cronometro* %param.self, %class.Sistema_Diagnostics_Cronometro** %var.self
   ret void
 }
+define void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_Erro*, align 8
+  store %class.Sistema_Erros_Erro* %param.self, %class.Sistema_Erros_Erro** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.291 = load i8*, i8** %var.mensagem
+  %tmp.292 = load %class.Sistema_Erros_Erro*, %class.Sistema_Erros_Erro** %var.self
+  %tmp.293 = getelementptr inbounds %class.Sistema_Erros_Erro, %class.Sistema_Erros_Erro* %tmp.292, i32 0, i32 1
+  store i8* %tmp.291, i8** %tmp.293
+  %tmp.294 = getelementptr inbounds [1 x i8], [1 x i8]* @.str.6, i32 0, i32 0
+  %tmp.295 = load %class.Sistema_Erros_Erro*, %class.Sistema_Erros_Erro** %var.self
+  %tmp.296 = getelementptr inbounds %class.Sistema_Erros_Erro, %class.Sistema_Erros_Erro* %tmp.295, i32 0, i32 2
+  store i8* %tmp.294, i8** %tmp.296
+  ret void
+}
+define void @"Sistema_Erros_ErroArgumento::construtor$1"(%class.Sistema_Erros_ErroArgumento* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroArgumento*, align 8
+  store %class.Sistema_Erros_ErroArgumento* %param.self, %class.Sistema_Erros_ErroArgumento** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.297 = load i8*, i8** %var.mensagem
+  %tmp.298 = load %class.Sistema_Erros_ErroArgumento*, %class.Sistema_Erros_ErroArgumento** %var.self
+  %tmp.299 = bitcast %class.Sistema_Erros_ErroArgumento* %tmp.298 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.299, i8* %tmp.297)
+  ret void
+}
+define void @"Sistema_Erros_ErroIndice::construtor$1"(%class.Sistema_Erros_ErroIndice* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroIndice*, align 8
+  store %class.Sistema_Erros_ErroIndice* %param.self, %class.Sistema_Erros_ErroIndice** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.300 = load i8*, i8** %var.mensagem
+  %tmp.301 = load %class.Sistema_Erros_ErroIndice*, %class.Sistema_Erros_ErroIndice** %var.self
+  %tmp.302 = bitcast %class.Sistema_Erros_ErroIndice* %tmp.301 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.302, i8* %tmp.300)
+  ret void
+}
+define void @"Sistema_Erros_ErroNulo::construtor$1"(%class.Sistema_Erros_ErroNulo* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroNulo*, align 8
+  store %class.Sistema_Erros_ErroNulo* %param.self, %class.Sistema_Erros_ErroNulo** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.303 = load i8*, i8** %var.mensagem
+  %tmp.304 = load %class.Sistema_Erros_ErroNulo*, %class.Sistema_Erros_ErroNulo** %var.self
+  %tmp.305 = bitcast %class.Sistema_Erros_ErroNulo* %tmp.304 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.305, i8* %tmp.303)
+  ret void
+}
+define void @"Sistema_Erros_ErroOperacao::construtor$1"(%class.Sistema_Erros_ErroOperacao* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroOperacao*, align 8
+  store %class.Sistema_Erros_ErroOperacao* %param.self, %class.Sistema_Erros_ErroOperacao** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.306 = load i8*, i8** %var.mensagem
+  %tmp.307 = load %class.Sistema_Erros_ErroOperacao*, %class.Sistema_Erros_ErroOperacao** %var.self
+  %tmp.308 = bitcast %class.Sistema_Erros_ErroOperacao* %tmp.307 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.308, i8* %tmp.306)
+  ret void
+}
+define void @"Sistema_Erros_ErroIo::construtor$2"(%class.Sistema_Erros_ErroIo* %param.self, i8* %param.mensagem, i32 %param.codigo) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroIo*, align 8
+  store %class.Sistema_Erros_ErroIo* %param.self, %class.Sistema_Erros_ErroIo** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+  %var.codigo = alloca i32, align 4
+  store i32 %param.codigo, i32* %var.codigo
+
+  %tmp.309 = load i8*, i8** %var.mensagem
+  %tmp.310 = load %class.Sistema_Erros_ErroIo*, %class.Sistema_Erros_ErroIo** %var.self
+  %tmp.311 = bitcast %class.Sistema_Erros_ErroIo* %tmp.310 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.311, i8* %tmp.309)
+
+  %tmp.312 = load i32, i32* %var.codigo
+  %tmp.313 = load %class.Sistema_Erros_ErroIo*, %class.Sistema_Erros_ErroIo** %var.self
+  %tmp.314 = getelementptr inbounds %class.Sistema_Erros_ErroIo, %class.Sistema_Erros_ErroIo* %tmp.313, i32 0, i32 3
+  store i32 %tmp.312, i32* %tmp.314
+  ret void
+}
+define void @"Sistema_Erros_ErroIo::construtor$1"(%class.Sistema_Erros_ErroIo* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroIo*, align 8
+  store %class.Sistema_Erros_ErroIo* %param.self, %class.Sistema_Erros_ErroIo** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.315 = load i8*, i8** %var.mensagem
+  %tmp.316 = load %class.Sistema_Erros_ErroIo*, %class.Sistema_Erros_ErroIo** %var.self
+  %tmp.317 = bitcast %class.Sistema_Erros_ErroIo* %tmp.316 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.317, i8* %tmp.315)
+  %tmp.318 = load %class.Sistema_Erros_ErroIo*, %class.Sistema_Erros_ErroIo** %var.self
+  %tmp.319 = getelementptr inbounds %class.Sistema_Erros_ErroIo, %class.Sistema_Erros_ErroIo* %tmp.318, i32 0, i32 3
+  store i32 0, i32* %tmp.319
+  ret void
+}
+define void @"Sistema_Erros_ErroFormato::construtor$1"(%class.Sistema_Erros_ErroFormato* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroFormato*, align 8
+  store %class.Sistema_Erros_ErroFormato* %param.self, %class.Sistema_Erros_ErroFormato** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.320 = load i8*, i8** %var.mensagem
+  %tmp.321 = load %class.Sistema_Erros_ErroFormato*, %class.Sistema_Erros_ErroFormato** %var.self
+  %tmp.322 = bitcast %class.Sistema_Erros_ErroFormato* %tmp.321 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.322, i8* %tmp.320)
+  ret void
+}
+define void @"Sistema_Erros_ErroEstado::construtor$1"(%class.Sistema_Erros_ErroEstado* %param.self, i8* %param.mensagem) { 
+entry:
+  %var.self = alloca %class.Sistema_Erros_ErroEstado*, align 8
+  store %class.Sistema_Erros_ErroEstado* %param.self, %class.Sistema_Erros_ErroEstado** %var.self
+  %var.mensagem = alloca i8*, align 8
+  store i8* %param.mensagem, i8** %var.mensagem
+
+  %tmp.323 = load i8*, i8** %var.mensagem
+  %tmp.324 = load %class.Sistema_Erros_ErroEstado*, %class.Sistema_Erros_ErroEstado** %var.self
+  %tmp.325 = bitcast %class.Sistema_Erros_ErroEstado* %tmp.324 to %class.Sistema_Erros_Erro*
+  call void @"Sistema_Erros_Erro::construtor$1"(%class.Sistema_Erros_Erro* %tmp.325, i8* %tmp.323)
+  ret void
+}
 define i8* @"Sistema_IO_Arquivo::LerTexto"(%class.Sistema_IO_Arquivo* %param.self, i8* %param.caminho) { 
 entry:
   %var.self = alloca %class.Sistema_IO_Arquivo*, align 8
@@ -1477,11 +1668,11 @@ entry:
   %var.baseUrl = alloca i8*, align 8
   store i8* %param.baseUrl, i8** %var.baseUrl
 
-  %tmp.291 = load i8*, i8** %var.baseUrl
+  %tmp.326 = load i8*, i8** %var.baseUrl
 
-  %tmp.292 = load %class.Sistema_Rede_ClienteHttp*, %class.Sistema_Rede_ClienteHttp* %var.self
-  %tmp.293 = getelementptr inbounds %class.Sistema_Rede_ClienteHttp, %class.Sistema_Rede_ClienteHttp* %tmp.292, i32 0, i32 1
-  store i8* %tmp.291, i8** %tmp.293
+  %tmp.327 = load %class.Sistema_Rede_ClienteHttp*, %class.Sistema_Rede_ClienteHttp* %var.self
+  %tmp.328 = getelementptr inbounds %class.Sistema_Rede_ClienteHttp, %class.Sistema_Rede_ClienteHttp* %tmp.327, i32 0, i32 1
+  store i8* %tmp.326, i8** %tmp.328
   ret void
 }
 define %class.Sistema_Rede_SocketTcp* @"Sistema_Rede_SocketTcp::Conectar"(%class.Sistema_Rede_SocketTcp* %param.self, i8* %param.host, i32 %param.porta) { 
@@ -1582,12 +1773,58 @@ entry:
   store i8* %param.valor, i8** %var.valor
   unreachable ; O método 'TamanhoBytes' deve ter um retorno
 }
+define i8* @"Sistema_Texto_Codificacao::Base64Codificar"(%class.Sistema_Texto_Codificacao* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Codificacao*, align 8
+  store %class.Sistema_Texto_Codificacao* %param.self, %class.Sistema_Texto_Codificacao** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'Base64Codificar' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Codificacao::Base64Decodificar"(%class.Sistema_Texto_Codificacao* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Codificacao*, align 8
+  store %class.Sistema_Texto_Codificacao* %param.self, %class.Sistema_Texto_Codificacao** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'Base64Decodificar' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Codificacao::ParaHex"(%class.Sistema_Texto_Codificacao* %param.self, %array* %param.bytes) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Codificacao*, align 8
+  store %class.Sistema_Texto_Codificacao* %param.self, %class.Sistema_Texto_Codificacao** %var.self
+  %var.bytes = alloca %array*, align 8
+  store %array* %param.bytes, %array** %var.bytes
+  unreachable ; O método 'ParaHex' deve ter um retorno
+}
+define %array* @"Sistema_Texto_Codificacao::DeHex"(%class.Sistema_Texto_Codificacao* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Codificacao*, align 8
+  store %class.Sistema_Texto_Codificacao* %param.self, %class.Sistema_Texto_Codificacao** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'DeHex' deve ter um retorno
+}
 define void @"Sistema_Texto_ConstrutorTexto::Anexar"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i8* %param.valor) { 
 entry:
   %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
   store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
   %var.valor = alloca i8*, align 8
   store i8* %param.valor, i8** %var.valor
+  ret void
+}
+define void @"Sistema_Texto_ConstrutorTexto::AnexarValor"(%class.Sistema_Texto_ConstrutorTexto* %param.self, %class.objeto* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.valor = alloca %class.objeto*, align 8
+  store %class.objeto* %param.valor, %class.objeto** %var.valor
+  ret void
+}
+define void @"Sistema_Texto_ConstrutorTexto::AnexarNovaLinha"(%class.Sistema_Texto_ConstrutorTexto* %param.self) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
   ret void
 }
 define void @"Sistema_Texto_ConstrutorTexto::AnexarLinha"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i8* %param.valor) { 
@@ -1597,6 +1834,44 @@ entry:
   %var.valor = alloca i8*, align 8
   store i8* %param.valor, i8** %var.valor
   ret void
+}
+define void @"Sistema_Texto_ConstrutorTexto::Inserir"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i32 %param.indice, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.indice = alloca i32, align 4
+  store i32 %param.indice, i32* %var.indice
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  ret void
+}
+define void @"Sistema_Texto_ConstrutorTexto::Remover"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i32 %param.inicio, i32 %param.comprimento) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.inicio = alloca i32, align 4
+  store i32 %param.inicio, i32* %var.inicio
+  %var.comprimento = alloca i32, align 4
+  store i32 %param.comprimento, i32* %var.comprimento
+  ret void
+}
+define i32 @"Sistema_Texto_ConstrutorTexto::IndiceDe"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'IndiceDe' deve ter um retorno
+}
+define i8* @"Sistema_Texto_ConstrutorTexto::Subtexto"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i32 %param.inicio, i32 %param.comprimento) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.inicio = alloca i32, align 4
+  store i32 %param.inicio, i32* %var.inicio
+  %var.comprimento = alloca i32, align 4
+  store i32 %param.comprimento, i32* %var.comprimento
+  unreachable ; O método 'Subtexto' deve ter um retorno
 }
 define i8* @"Sistema_Texto_ConstrutorTexto::ParaTexto"(%class.Sistema_Texto_ConstrutorTexto* %param.self) { 
 entry:
@@ -1620,6 +1895,14 @@ define void @"Sistema_Texto_ConstrutorTexto::construtor$0"(%class.Sistema_Texto_
 entry:
   %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
   store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  ret void
+}
+define void @"Sistema_Texto_ConstrutorTexto::construtor$1"(%class.Sistema_Texto_ConstrutorTexto* %param.self, i32 %param.capacidade) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_ConstrutorTexto*, align 8
+  store %class.Sistema_Texto_ConstrutorTexto* %param.self, %class.Sistema_Texto_ConstrutorTexto** %var.self
+  %var.capacidade = alloca i32, align 4
+  store i32 %param.capacidade, i32* %var.capacidade
   ret void
 }
 define i8* @"Sistema_Texto_Json::Serializar"(%class.Sistema_Texto_Json* %param.self, %class.objeto* %param.obj) { 
@@ -1653,6 +1936,22 @@ entry:
   %var.json = alloca i8*, align 8
   store i8* %param.json, i8** %var.json
   unreachable ; O método 'Desserializar' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Json::SerializarFormatado"(%class.Sistema_Texto_Json* %param.self, %class.objeto* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Json*, align 8
+  store %class.Sistema_Texto_Json* %param.self, %class.Sistema_Texto_Json** %var.self
+  %var.valor = alloca %class.objeto*, align 8
+  store %class.objeto* %param.valor, %class.objeto** %var.valor
+  unreachable ; O método 'SerializarFormatado' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Json::TipoDe"(%class.Sistema_Texto_Json* %param.self, i8* %param.json) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Json*, align 8
+  store %class.Sistema_Texto_Json* %param.self, %class.Sistema_Texto_Json** %var.self
+  %var.json = alloca i8*, align 8
+  store i8* %param.json, i8** %var.json
+  unreachable ; O método 'TipoDe' deve ter um retorno
 }
 define i1 @"Sistema_Texto_Regex::Corresponde"(%class.Sistema_Texto_Regex* %param.self, i8* %param.valor) { 
 entry:
@@ -1696,6 +1995,32 @@ entry:
   store i8* %param.valor, i8** %var.valor
   unreachable ; O método 'Contar' deve ter um retorno
 }
+define i1 @"Sistema_Texto_Regex::CorrespondeCompleto"(%class.Sistema_Texto_Regex* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Regex*, align 8
+  store %class.Sistema_Texto_Regex* %param.self, %class.Sistema_Texto_Regex** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'CorrespondeCompleto' deve ter um retorno
+}
+define %array* @"Sistema_Texto_Regex::LocalizarTodas"(%class.Sistema_Texto_Regex* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Regex*, align 8
+  store %class.Sistema_Texto_Regex* %param.self, %class.Sistema_Texto_Regex** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'LocalizarTodas' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Regex::SubstituirPrimeiro"(%class.Sistema_Texto_Regex* %param.self, i8* %param.valor, i8* %param.substituto) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Regex*, align 8
+  store %class.Sistema_Texto_Regex* %param.self, %class.Sistema_Texto_Regex** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  %var.substituto = alloca i8*, align 8
+  store i8* %param.substituto, i8** %var.substituto
+  unreachable ; O método 'SubstituirPrimeiro' deve ter um retorno
+}
 define i8* @"Sistema_Texto_Regex::Escape"(%class.Sistema_Texto_Regex* %param.self, i8* %param.valor) { 
 entry:
   %var.self = alloca %class.Sistema_Texto_Regex*, align 8
@@ -1719,11 +2044,11 @@ entry:
   %var.padrao = alloca i8*, align 8
   store i8* %param.padrao, i8** %var.padrao
 
-  %tmp.294 = load i8*, i8** %var.padrao
+  %tmp.329 = load i8*, i8** %var.padrao
 
-  %tmp.295 = load %class.Sistema_Texto_Regex*, %class.Sistema_Texto_Regex* %var.self
-  %tmp.296 = getelementptr inbounds %class.Sistema_Texto_Regex, %class.Sistema_Texto_Regex* %tmp.295, i32 0, i32 1
-  store i8* %tmp.294, i8** %tmp.296
+  %tmp.330 = load %class.Sistema_Texto_Regex*, %class.Sistema_Texto_Regex* %var.self
+  %tmp.331 = getelementptr inbounds %class.Sistema_Texto_Regex, %class.Sistema_Texto_Regex* %tmp.330, i32 0, i32 1
+  store i8* %tmp.329, i8** %tmp.331
   ret void
 }
 define %array* @"Sistema_Texto_Texto::Dividir"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor, i8* %param.separador) { 
@@ -1947,6 +2272,64 @@ entry:
   %var.b = alloca i8*, align 8
   store i8* %param.b, i8** %var.b
   unreachable ; O método 'IgualIgnoreCase' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Texto::Remover"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor, i32 %param.inicio, i32 %param.comprimento) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  %var.inicio = alloca i32, align 4
+  store i32 %param.inicio, i32* %var.inicio
+  %var.comprimento = alloca i32, align 4
+  store i32 %param.comprimento, i32* %var.comprimento
+  unreachable ; O método 'Remover' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Texto::Inserir"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor, i32 %param.inicio, i8* %param.trecho) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  %var.inicio = alloca i32, align 4
+  store i32 %param.inicio, i32* %var.inicio
+  %var.trecho = alloca i8*, align 8
+  store i8* %param.trecho, i8** %var.trecho
+  unreachable ; O método 'Inserir' deve ter um retorno
+}
+define i8* @"Sistema_Texto_Texto::NormalizarEspacos"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'NormalizarEspacos' deve ter um retorno
+}
+define %array* @"Sistema_Texto_Texto::DividirPalavras"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'DividirPalavras' deve ter um retorno
+}
+define i32 @"Sistema_Texto_Texto::ContarPalavras"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  unreachable ; O método 'ContarPalavras' deve ter um retorno
+}
+define %array* @"Sistema_Texto_Texto::LocalizarTodas"(%class.Sistema_Texto_Texto* %param.self, i8* %param.valor, i8* %param.trecho) { 
+entry:
+  %var.self = alloca %class.Sistema_Texto_Texto*, align 8
+  store %class.Sistema_Texto_Texto* %param.self, %class.Sistema_Texto_Texto** %var.self
+  %var.valor = alloca i8*, align 8
+  store i8* %param.valor, i8** %var.valor
+  %var.trecho = alloca i8*, align 8
+  store i8* %param.trecho, i8** %var.trecho
+  unreachable ; O método 'LocalizarTodas' deve ter um retorno
 }
 define void @"Sistema_Threading_Mutex::Entrar"(%class.Sistema_Threading_Mutex* %param.self) { 
 entry:

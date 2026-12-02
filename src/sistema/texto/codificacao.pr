@@ -14,5 +14,21 @@ espaco Sistema.Texto
         // Quantidade de bytes que o texto ocupa em UTF-8
         [Nativo("Codificacao::TamanhoBytes")]
         publico estática externo inteiro TamanhoBytes(texto valor);
+
+        // Converte texto para Base64 (operando sobre os bytes UTF-8)
+        [Nativo("Codificacao::Base64Codificar")]
+        publico estática externo texto Base64Codificar(texto valor);
+
+        // Converte Base64 para texto. Retorna texto vazio se inválido.
+        [Nativo("Codificacao::Base64Decodificar")]
+        publico estática externo texto Base64Decodificar(texto valor);
+
+        // Converte uma lista de bytes para texto hexadecimal (2 dígitos por byte)
+        [Nativo("Codificacao::ParaHex")]
+        publico estática externo texto ParaHex(inteiro[] bytes);
+
+        // Converte texto hexadecimal para bytes. Retorna array vazio se inválido.
+        [Nativo("Codificacao::DeHex")]
+        publico estática externo inteiro[] DeHex(texto valor);
     }
 }

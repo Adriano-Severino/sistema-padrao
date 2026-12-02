@@ -30,6 +30,18 @@ espaco Sistema.Texto
         [Nativo("Regex::Contar")]
         publico externo inteiro Contar(texto valor);
 
+        // Verifica se o padrão corresponde ao texto inteiro
+        [Nativo("Regex::CorrespondeCompleto")]
+        publico externo booleano CorrespondeCompleto(texto valor);
+
+        // Retorna todos os trechos correspondentes encontrados no texto
+        [Nativo("Regex::LocalizarTodas")]
+        publico externo texto[] LocalizarTodas(texto valor);
+
+        // Substitui apenas a primeira correspondência do padrão
+        [Nativo("Regex::SubstituirPrimeiro")]
+        publico externo texto SubstituirPrimeiro(texto valor, texto substituto);
+
         // Escapa metacaracteres de expressão regular em um texto literal
         [Nativo("Regex::Escape")]
         publico estática externo texto Escape(texto valor);

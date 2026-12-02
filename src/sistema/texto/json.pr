@@ -17,5 +17,14 @@ espaco Sistema.Texto
         // Desserializar JSON para objeto
         [Nativo("Json::Desserializar")]
         publico estática externo objeto Desserializar(texto json);
+
+        // Serializar objeto para JSON com indentação legível
+        [Nativo("Json::SerializarFormatado")]
+        publico estática externo texto SerializarFormatado(objeto valor);
+
+        // Retorna o tipo do valor JSON: "objeto", "array", "texto",
+        // "numero", "booleano", "nulo" ou "invalido"
+        [Nativo("Json::TipoDe")]
+        publico estática externo texto TipoDe(texto json);
     }
 }

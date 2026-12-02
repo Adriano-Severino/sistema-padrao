@@ -6,13 +6,43 @@ espaco Sistema.Texto
         // Construtor padrão
         publico ConstrutorTexto() {}
 
+        // Construtor com capacidade inicial (dica de alocação)
+        publico ConstrutorTexto(inteiro capacidade) {}
+
         // Anexa um texto ao final do construtor
         [Nativo("ConstrutorTexto::Anexar")]
         publico externo vazio Anexar(texto valor);
+
+        // Anexa qualquer valor convertendo-o para texto (números,
+        // booleanos, objetos etc.)
+        [Nativo("ConstrutorTexto::AnexarValor")]
+        publico externo vazio AnexarValor(objeto valor);
+
+        // Anexa uma quebra de linha
+        [Nativo("ConstrutorTexto::AnexarNovaLinha")]
+        publico externo vazio AnexarNovaLinha();
         
         // Anexa um texto seguido de uma quebra de linha
         [Nativo("ConstrutorTexto::AnexarLinha")]
         publico externo vazio AnexarLinha(texto valor);
+
+        // Insere um texto na posição indicada (índice em caracteres)
+        [Nativo("ConstrutorTexto::Inserir")]
+        publico externo vazio Inserir(inteiro indice, texto valor);
+
+        // Remove um trecho do conteúdo. inicio é o índice inicial e
+        // comprimento a quantidade de caracteres; use -1 para "até o fim"
+        [Nativo("ConstrutorTexto::Remover")]
+        publico externo vazio Remover(inteiro inicio, inteiro comprimento);
+
+        // Índice da primeira ocorrência do trecho no conteúdo, ou -1
+        [Nativo("ConstrutorTexto::IndiceDe")]
+        publico externo inteiro IndiceDe(texto valor);
+
+        // Extrai um trecho do conteúdo. inicio é o índice inicial e
+        // comprimento a quantidade de caracteres; use -1 para "até o fim"
+        [Nativo("ConstrutorTexto::Subtexto")]
+        publico externo texto Subtexto(inteiro inicio, inteiro comprimento);
         
         // Retorna a string final construída
         [Nativo("ConstrutorTexto::ParaTexto")]
